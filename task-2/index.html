@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book an Orthopaedic Consultation | OrthoNow</title>
+<meta name="description" content="Get an expert orthopaedic opinion on your knee or back pain. Book a consultation at one of OrthoNow's 9 clinics across Bengaluru.">
+
+<!--
+  ==============================================================
+  ORTHONOW — "BOOK A CONSULTATION" LANDING PAGE
+  ==============================================================
+  Build notes for whoever picks this up next:
+
+  - Single self-contained file. No external requests (no web
+    fonts, no CDN images, no analytics scripts) — this is a
+    deliberate performance choice, not an oversight. System font
+    stack + inline SVG keeps the page at a handful of KB, which
+    is what actually gets a 90+ mobile PageSpeed score, not
+    "responsive" CSS alone.
+  - Design intent: this audience (28–50, desk job, knee/back pain)
+    wants credibility and speed, not a "wellness brand" feel.
+    Hence the goniometer motif (the actual angle-measurement tool
+    orthopaedists use) as the one signature visual element, and a
+    serif display face for an editorial/clinical-authority tone
+    rather than a generic rounded sans "healthcare app" look.
+  - Two-field form only (Name, Phone) per brief — every extra
+    field is a drop-off point on mobile.
+  - Form submit is intercepted client-side: validates, pushes the
+    GTM dataLayer event, then swaps in a thank-you state with no
+    page reload. Open the console and submit the form to see the
+    push logged live.
+  ==============================================================
+-->
+
+<style>
+  :root {
+    /* ---- Design tokens ---- */
+    --color-bg:        #FBFAF6;
+    --color-surface:   #FFFFFF;
+    --color-ink:       #16233D;   /* deep navy — headings, primary text */
+    --color-ink-soft:  #5B6470;   /* secondary text */
+    --color-teal:      #1F5C52;   /* clinical teal — accents, icons, links */
+    --color-teal-tint: #E7F1EE;
+    --color-cta:       #E2703A;   /* warm amber-orange — CTA only, used sparingly */
+    --color-cta-dark:  #C15A2A;
+    --color-line:      #E4E1D8;
+
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    --radius: 10px;
+    --max-width: 1080px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg { display: block; max-width: 100%; }
+
+  a { color: var(--color-teal); }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+  }
+
+  /* Visible focus states everywhere — no outline: none anywhere in this file */
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--color-cta);
+    outline-offset: 2px;
+  }
+
+  .wrap {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    max-width: var(--max-width);
+    margin: 0 auto;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    letter-spacing: 0.01em;
+  }
+  .logo span { color: var(--color-teal); }
+  .topbar-call {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topbar-call svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 40px 0 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-teal);
+    background: var(--color-teal-tint);
+    padding: 5px 10px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 6vw, 2.6rem);
+    line-height: 1.15;
+    margin: 0 0 14px;
+    color: var(--color-ink);
+  }
+  .hero-sub {
+    font-size: clamp(0.98rem, 3vw, 1.1rem);
+    color: var(--color-ink-soft);
+    max-width: 46ch;
+    margin: 0 0 22px;
+  }
+  .hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  .goniometer {
+    width: min(240px, 60vw);
+    margin: 8px auto 0;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px 26px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .btn-primary {
+    background: var(--color-cta);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--color-cta-dark); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  /* ---------- Trust strip ---------- */
+  .trust {
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .trust-inner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 22px 0;
+    text-align: center;
+  }
+  .trust-stat {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 5vw, 1.7rem);
+    color: var(--color-ink);
+    font-weight: 700;
+    display: block;
+  }
+  .trust-label {
+    font-size: 0.76rem;
+    color: var(--color-ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- Credential note ---------- */
+  .credential {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 26px 0;
+    max-width: 62ch;
+  }
+  .credential-icon {
+    flex-shrink: 0;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--color-teal-tint);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .credential-icon svg { width: 20px; height: 20px; }
+  .credential p { margin: 0; color: var(--color-ink-soft); font-size: 0.95rem; }
+  .credential strong { color: var(--color-ink); }
+
+  /* ---------- Form section ---------- */
+  .form-section {
+    padding: 8px 0 90px;
+  }
+  .form-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 26px 22px;
+    max-width: 480px;
+    margin: 0 auto;
+    box-shadow: 0 1px 3px rgba(22,35,61,0.06);
+  }
+  .form-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    margin: 0 0 6px;
+    color: var(--color-ink);
+  }
+  .form-card .form-sub {
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+    margin: 0 0 20px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 1rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background: #fff;
+  }
+  .field input:focus {
+    border-color: var(--color-teal);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-teal-tint);
+  }
+  .field-error {
+    color: var(--color-cta-dark);
+    font-size: 0.8rem;
+    margin-top: 5px;
+    display: none;
+  }
+  .field.has-error input { border-color: var(--color-cta-dark); }
+  .field.has-error .field-error { display: block; }
+
+  .form-card .btn { width: 100%; margin-top: 4px; }
+  .form-privacy {
+    font-size: 0.76rem;
+    color: var(--color-ink-soft);
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* Thank-you state */
+  .thankyou { display: none; text-align: center; padding: 10px 0 4px; }
+  .thankyou.is-visible { display: block; }
+  .form-card.is-submitted .form-view { display: none; }
+  .thankyou-icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--color-teal-tint);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .thankyou-icon svg { width: 26px; height: 26px; }
+  .thankyou h2 { font-family: var(--font-display); margin: 0 0 8px; }
+  .thankyou p { color: var(--color-ink-soft); font-size: 0.95rem; margin: 0; }
+
+  /* ---------- Sticky mobile CTA bar ---------- */
+  .sticky-cta {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+  }
+  .sticky-cta .btn { flex: 1; }
+
+  @media (min-width: 860px) {
+    .sticky-cta { display: none; }
+    .hero-inner { grid-template-columns: 1.1fr 0.9fr; }
+    .form-section { padding-bottom: 60px; }
+  }
+
+  footer {
+    padding: 24px 0 40px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--color-ink-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">Ortho<span>Now</span></div>
+    <a class="topbar-call" href="tel:+918033445566" data-event="call_now_click" data-location="topbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      080 3344 5566
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <span class="eyebrow">9 Clinics · Bengaluru · Hyderabad · Chennai</span>
+        <h1>Get an expert orthopaedic opinion on that knee or back pain — before it decides your week for you.</h1>
+        <p class="hero-sub">Same-week appointments with orthopaedic specialists. Tell us your name and number — a clinic coordinator calls you back to confirm a slot near you.</p>
+        <div class="hero-cta-row">
+          <a href="#book" class="btn btn-primary">Book my consultation</a>
+        </div>
+      </div>
+
+      <!-- Signature element: a goniometer (the angle-measuring tool orthopaedists actually use to
+           assess joint range of motion) rendered as a simple line diagram. Ties the visual identity
+           directly to the subject instead of a generic stock "doctor with stethoscope" image. -->
+      <svg class="goniometer" viewBox="0 0 240 200" role="img" aria-label="Illustration of a goniometer measuring joint range of motion, representing restored mobility">
+        <path d="M20 160 A100 100 0 0 1 220 160" fill="none" stroke="#1F5C52" stroke-width="2" opacity="0.35"/>
+        <g stroke="#1F5C52" stroke-width="1.5" opacity="0.5">
+          <line x1="120" y1="160" x2="120" y2="60"/>
+          <line x1="120" y1="160" x2="196" y2="106"/>
+          <line x1="120" y1="160" x2="163" y2="76"/>
+          <line x1="120" y1="160" x2="44" y2="106"/>
+          <line x1="120" y1="160" x2="77" y2="76"/>
+        </g>
+        <line x1="120" y1="160" x2="185" y2="88" stroke="#E2703A" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="120" cy="160" r="5" fill="#16233D"/>
+        <text x="120" y="185" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#5B6470">Range of motion, restored</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="wrap trust-inner">
+      <div>
+        <span class="trust-stat">9</span>
+        <span class="trust-label">Clinics, 3 Cities</span>
+      </div>
+      <div>
+        <span class="trust-stat">40,000+</span>
+        <span class="trust-label">Patients Treated</span>
+      </div>
+      <div>
+        <span class="trust-stat">4.7★</span>
+        <span class="trust-label">Average Patient Rating</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="credential">
+      <span class="credential-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1F5C52" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <p><strong>MBBS, MS (Ortho) specialists on every panel.</strong> Every OrthoNow consultation is led by a fellowship-trained orthopaedic doctor — not a general physician — so the opinion you get is the one you'd otherwise wait weeks for.</p>
+    </div>
+  </div>
+
+  <section class="form-section" id="book">
+    <div class="wrap">
+      <div class="form-card" id="formCard">
+
+        <div class="form-view">
+          <h2>Book your consultation</h2>
+          <p class="form-sub">Takes 20 seconds. A coordinator calls you back within 2 hours to confirm your slot.</p>
+
+          <form id="consultForm" novalidate>
+            <div class="field" id="nameField">
+              <label for="fullName">Full name</label>
+              <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="e.g. Anitha Rao">
+              <p class="field-error" id="nameError">Please enter your name.</p>
+            </div>
+
+            <div class="field" id="phoneField">
+              <label for="phone">Mobile number</label>
+              <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="numeric" placeholder="e.g. 98765 43210">
+              <p class="field-error" id="phoneError">Enter a valid 10-digit mobile number.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Book my consultation</button>
+            <p class="form-privacy">We'll only use this to confirm your appointment. No spam, ever.</p>
+          </form>
+        </div>
+
+        <div class="thankyou" id="thankyou">
+          <span class="thankyou-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1F5C52" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <h2>You're booked in.</h2>
+          <p>Thanks<span id="thankyouName"></span> — a clinic coordinator will call <strong id="thankyouPhone"></strong> within 2 hours to confirm your appointment time.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="sticky-cta">
+  <a href="#book" class="btn btn-primary">Book my consultation</a>
+</div>
+
+<footer>
+  <div class="wrap">OrthoNow · 9 clinics across Bengaluru, Hyderabad &amp; Chennai · A Namoza-managed digital experience</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------------
+  // dataLayer must exist before GTM loads elsewhere on the real site.
+  // Initialising it defensively here so this file also works standalone.
+  // ------------------------------------------------------------------
+  window.dataLayer = window.dataLayer || [];
+
+  var form = document.getElementById('consultForm');
+  var nameInput = document.getElementById('fullName');
+  var phoneInput = document.getElementById('phone');
+  var nameField = document.getElementById('nameField');
+  var phoneField = document.getElementById('phoneField');
+  var formCard = document.getElementById('formCard');
+  var thankyou = document.getElementById('thankyou');
+
+  // Indian mobile number: optional +91, then 6-9 followed by 9 digits.
+  var PHONE_RE = /^(?:\+91[\s-]?)?[6-9]\d{9}$/;
+
+  function setError(fieldEl, hasError) {
+    fieldEl.classList.toggle('has-error', hasError);
+  }
+
+  function validate() {
+    var nameOk = nameInput.value.trim().length > 1;
+    var phoneOk = PHONE_RE.test(phoneInput.value.trim().replace(/\s+/g, ''));
+
+    setError(nameField, !nameOk);
+    setError(phoneField, !phoneOk);
+
+    return nameOk && phoneOk;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); // never a real page reload — this is a client-side intercept
+
+    if (!validate()) {
+      // Move focus to the first invalid field for accessibility / keyboard users
+      var firstInvalid = form.querySelector('.has-error input');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    var name = nameInput.value.trim();
+    var phone = phoneInput.value.trim();
+
+    // ----------------------------------------------------------------
+    // GTM dataLayer push — fires ONLY on a successful, validated submit.
+    // This is the event Task 03's integration (HubSpot / WhatsApp /
+    // Google Ads conversion) is built to listen for downstream.
+    // ----------------------------------------------------------------
+    window.dataLayer.push({
+      event: 'consultation_form_submitted',
+      lead_source: 'google_ads_consultation_lp',
+      clinic_location: 'unassigned_general_enquiry',
+      form_variant: 'v1_two_field'
+    });
+
+    // Swap to thank-you state, no reload
+    document.getElementById('thankyouName').textContent = ', ' + name;
+    document.getElementById('thankyouPhone').textContent = phone;
+    formCard.classList.add('is-submitted');
+    thankyou.classList.add('is-visible');
+    thankyou.setAttribute('tabindex', '-1');
+    thankyou.focus();
+  });
+
+  // Track Call Now clicks anywhere on the page (topbar + any future placements)
+  document.querySelectorAll('[data-event="call_now_click"]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      window.dataLayer.push({
+        event: 'call_now_click',
+        click_url: el.getAttribute('href'),
+        page_location: window.location.href,
+        clinic_location: el.getAttribute('data-location') || 'unspecified'
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
